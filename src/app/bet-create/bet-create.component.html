@@ -1,0 +1,82 @@
+<div class="card">
+  <div class="card-header">
+    <h5>Nueva Apuesta</h5>
+  </div>
+  <div class="card-body">
+    <form (ngSubmit)="onSubmit()" #betForm="ngForm">
+      <div>
+        <label for="name" class="form-label">Nombre de la Apuesta</label>
+        <input
+          type="text"
+          class="form-control"
+          id="name"
+          [(ngModel)]="bet.name"
+          name="name"
+          required
+          placeholder="Ej: Real Madrid vs Barcelona">
+      </div>
+      <div class="mb-3">
+        <label for="image" class="form-label">Imagen de la Apuesta</label>
+        <input
+          type="file"
+          class="form-control"
+          id="image"
+          (change)="onFileSelected($event)"
+          accept="image/*"
+          required>
+
+      </div>
+      <div class="row">
+        <div >
+          <label for="stake" class="form-label">Stake ($)</label>
+          <input
+            type="number"
+            class="form-control"
+            id="stake"
+            [(ngModel)]="bet.stake"
+            name="stake"
+            (input)="onStakeOrOddsChange()"
+            required
+            min="0.01"
+            step="0.01"
+            placeholder="0.00">
+        </div>
+
+        <div >
+          <label for="odds" class="form-label">Odds</label>
+          <input
+            type="number"
+            class="form-control"
+            id="odds"
+            [(ngModel)]="bet.odds"
+            name="odds"
+            (input)="onStakeOrOddsChange()"
+            required
+            min="1.01"
+            step="0.01"
+            placeholder="1.00">
+        </div>
+
+          
+      </div>
+
+      @if (potentialWin > 0) {
+        <div class="alert alert-info">
+          <strong>Ganancia Potencial:</strong> ${{ potentialWin.toFixed(2) }}
+          <br>
+          <strong>Retorno Total:</strong> ${{ (bet.stake + potentialWin).toFixed(2) }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        class="btn btn-primary w-100"
+        [disabled]="submitting || !bet.name || bet.stake <= 0 || bet.odds <= 1">
+        @if (submitting) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+        }
+        {{ submitting ? 'Creando...' : 'Crear Apuesta' }}
+      </button>
+    </form>
+  </div>
+</div>

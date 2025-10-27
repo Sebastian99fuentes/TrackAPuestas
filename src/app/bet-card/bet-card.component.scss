@@ -1,0 +1,244 @@
+// Variables de colores y temas
+$primary-color: #2563eb;
+$success-color: #10b981;
+$danger-color: #ef4444;
+$warning-color: #f59e0b;
+$background-color: #f8fafc;
+$card-background: #ffffff;
+$text-primary: #1e293b;
+$text-secondary: #64748b;
+$border-color: #e2e8f0;
+
+// Mixins para reutilizar
+@mixin card-shadow {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bet-card {
+  background: $card-background;
+  border-radius: 12px;
+  padding: 24px;
+  @include card-shadow;
+  margin: 16px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+  // Métricas
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+
+    .metric {
+      background: linear-gradient(135deg, $background-color, #e2e8f0);
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      border-left: 4px solid $primary-color;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      h3 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: $text-secondary;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      p {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        color: $text-primary;
+
+        // Estilos para profit/loss
+        &.profit {
+          color: $success-color;
+        }
+
+        &.loss {
+          color: $danger-color;
+        }
+      }
+    }
+  }
+
+  // Lista de apuestas
+  .bets-list {
+    h3 {
+      font-size: 20px;
+      font-weight: 600;
+      color: $text-primary;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid $border-color;
+    }
+
+    .bet-item {
+      background: $background-color;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-left: 4px solid $warning-color;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+
+      &:hover {
+        transform: translateX(4px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      // Estados de la apuesta
+      &.won {
+        border-left-color: $success-color;
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+      }
+
+      &.lost {
+        border-left-color: $danger-color;
+        background: linear-gradient(135deg, #fef2f2, #fee2e2);
+      }
+
+      // Título de la apuesta
+      app-bet-title {
+        flex: 1;
+        font-weight: 600;
+        color: $text-primary;
+      }
+
+      // Detalles de la apuesta
+      .bet-details {
+        display: flex;
+        gap: 20px;
+        flex: 2;
+
+        span {
+          font-size: 14px;
+          color: $text-secondary;
+          font-weight: 500;
+
+          &:first-child {
+            color: $primary-color;
+            font-weight: 600;
+          }
+        }
+      }
+
+      // Resultado
+      .bet-result {
+        .result-badge {
+          padding: 6px 12px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+
+          // Colores según el resultado
+          .bet-item.won & {
+            background: $success-color;
+            color: white;
+          }
+
+          .bet-item.lost & {
+            background: $danger-color;
+            color: white;
+          }
+
+          // Por defecto (pending)
+          .bet-item:not(.won):not(.lost) & {
+            background: $warning-color;
+            color: white;
+          }
+        }
+      }
+    }
+
+    // Mensaje cuando no hay apuestas
+    p {
+      text-align: center;
+      color: $text-secondary;
+      font-style: italic;
+      padding: 40px;
+      background: $background-color;
+      border-radius: 8px;
+      border: 2px dashed $border-color;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .bet-card {
+    margin: 8px;
+    padding: 16px;
+
+    .metrics {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .bet-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+
+      .bet-details {
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .bet-result {
+        align-self: flex-end;
+      }
+    }
+  }
+}
+
+// Animaciones
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bet-item {
+  animation: fadeIn 0.5s ease-out;
+}
+
+// Efectos de carga (skeleton)
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

@@ -1,0 +1,143 @@
+<div class="update-container">
+  <h2>Actualizar Apuesta</h2>
+  
+  <form [formGroup]="updateForm" (ngSubmit)="updateBet()" class="update-form">
+    
+    <!-- Seleccionar apuesta existente -->
+    <div class="form-group">
+      <label for="existingBets">Seleccionar Apuesta Existente:</label>
+      <!-- <select 
+        id="existingBets" 
+        (change)="onBetSelect($any($event.target).value)"
+        class="form-control">
+        <option value="">-- Selecciona una apuesta --</option>
+        @for (bet of bets(); track bet.Id) {
+          <option [value]="bet.Id">
+            {{ bet.name }} - ${{ bet.stake }} ({{ bet.result }})
+          </option>
+        }
+      </select> -->
+    </div>
+
+    <!-- ID de la apuesta -->
+    <div class="form-group">
+      <label for="betId">ID de la Apuesta:</label>
+      <input 
+        id="betId" 
+        type="text" 
+        formControlName="betId"
+        placeholder="Ingresa el GUID de la apuesta"
+        class="form-control"
+        [class.error]="updateForm.get('betId')?.invalid && updateForm.get('betId')?.touched">
+      
+      @if (getFieldError('betId')) {
+        <div class="error-message">
+          {{ getFieldError('betId') }}
+        </div>
+      }
+    </div>
+
+    <!-- Ganancia Real -->
+    <div class="form-group">
+      <label for="actualWin">Ganancia Real:</label>
+      <input 
+        id="actualWin" 
+        type="number" 
+        step="0.01"
+        min="0"
+        formControlName="actualWin"
+        placeholder="0.00"
+        class="form-control">
+      <small class="help-text">Deja vacío si no aplica</small>
+    </div>
+
+    <!-- Resultado -->
+    <div class="form-group">
+      <label for="result">Resultado:</label>
+      <select 
+        id="result" 
+        formControlName="result"
+        class="form-control"
+        [class.error]="updateForm.get('result')?.invalid && updateForm.get('result')?.touched">
+        @for (result of betResults; track result.value) {
+          <option [value]="result.value">
+            {{ result.label }}
+          </option>
+        }
+      </select>
+      
+      @if (getFieldError('result')) {
+        <div class="error-message">
+          {{ getFieldError('result') }}
+        </div>
+      }
+    </div>
+
+    <!-- Selector de Imagen -->
+    <div class="form-group">
+      <label for="ticketImage">Ticket de Apuesta (Opcional):</label>
+      <input 
+        id="ticketImage" 
+        type="file" 
+        (change)="onFileSelected($event)"
+        accept="image/*"
+        class="form-control">
+      <small class="help-text">Formatos: JPG, PNG, GIF. Máximo 5MB</small>
+      
+      <!-- Preview de imagen -->
+      @if (imagePreview()) {
+        <div class="image-preview">
+          <img [src]="imagePreview()" alt="Preview del ticket" class="preview-image">
+          <button 
+            type="button" 
+            (click)="removeImage()" 
+            class="btn-remove">
+            ✕ Eliminar Imagen
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Botones -->
+    <div class="form-actions">
+      <button 
+        type="submit" 
+        
+        class="btn btn-primary">
+        
+        @if (!isUpdating()) {
+          <span>📤 Actualizar Apuesta</span>
+        }
+        @if (isUpdating()) {
+          <span>
+            <span class="spinner"></span>
+            Actualizando...
+          </span>
+        }
+      </button>
+      
+      <button 
+        type="button" 
+        (click)="resetForm()"
+        class="btn btn-secondary">
+        🗑️ Limpiar Formulario
+      </button>
+    </div>
+
+  </form>
+
+  <!-- Información de la apuesta seleccionada -->
+  @if (updateForm.get('betId')?.value) {
+    <div class="bet-info">
+      <h3>Información de la Apuesta</h3>
+      @if (getSelectedBet(); as bet) {
+        <div class="bet-details">
+          <p><strong>Nombre:</strong> {{ bet.name }}</p>
+          <p><strong>Stake:</strong> ${{ bet.stake }}</p>
+          <p><strong>Odds:</strong> {{ bet.odds }}</p>
+          <p><strong>Potencial:</strong> ${{ bet.potentialWin }}</p>
+        </div>
+      }
+    </div>
+  }
+</div>

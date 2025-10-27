@@ -1,0 +1,83 @@
+<div class="bet-card">
+  
+  <!-- Métricas Reactivas -->
+  <div class="metrics">
+    <div class="metric">
+      <h3>Total Apuestas</h3>
+      <p>{{ totalBets() }}</p>
+    </div>
+    
+    <div class="metric">
+      <h3>Win Rate</h3>
+      <p>{{ winRate() | number:'1.1-1' }}%</p>
+    </div>
+    
+    <div class="metric">
+      <h3>Profit Total</h3>
+      <p [class.profit]="totalProfit() > 0" 
+         [class.loss]="totalProfit() < 0">
+        ${{ totalProfit() | number:'1.2-2' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Lista de Apuestas Reactiva -->
+
+  <div class="bets-list">
+    <h3>Tus Apuestas</h3>
+    
+    @for (bet of bets(); track bet.id) {
+
+      <div class="bet-item" [class.won]="bet.result === 1" 
+                           [class.lost]="bet.result === 2">
+        
+        <app-bet-title [title]="bet.name"></app-bet-title>
+        
+        <div class="bet-details">
+          <span>Stake: ${{ bet.stake }}</span>
+          <span>Cuota: {{ bet.odds }}</span>
+          <span>Potencial: ${{ bet.potentialWin | number:'1.2-2' }}</span>
+          
+          @if (bet.actualWin !== undefined) {
+            <span>Ganancia: ${{ bet.actualWin | number:'1.2-2' }}</span>
+          }
+        </div>
+
+        @if(bet.result !== null) 
+        {
+        <div class="bet-result">
+          <span class="result-badge">@if (bet.result === 1){
+          ganada  
+          }
+          @else if (bet.result === 2) {
+          perdida
+          }
+
+        </span>
+        </div>
+        }
+
+        @if (bet.image) {
+        <div class="bet-image">
+       <img 
+              [src]="'data:image/jpeg;base64,' + bet.image"
+               alt="Ticket de Apuesta"
+             width="200"
+              />
+       </div>
+        }
+
+
+        <button (click)="update(bet.id)">
+          Ganaste?
+        </button>
+        <button (click)="lose(bet.id)">
+          Perdiste?
+        </button>
+
+      </div>
+    } @empty {
+      <p>No hay apuestas aún</p>
+    }
+  </div>
+</div>
